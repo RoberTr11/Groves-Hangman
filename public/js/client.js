@@ -167,6 +167,8 @@ socket.on('reconnect', () => {
 function applyState(s) {
   currentState = s;
   const me = session.playerId;
+  const isChooser = Boolean(s.chooserId && s.chooserId === me);
+  const isGuesser = Boolean(s.activeGuesserId && s.activeGuesserId === me);
 
   if (s.status === 'roundover') {
     showView('roundOver');
@@ -177,14 +179,13 @@ function applyState(s) {
   }
 
   if (s.status === 'playing') {
-    if (s.isChooser) {
+    if (isChooser) {
       showView('submitted');
-    } else if (s.isGuesser) {
+    } else if (isGuesser) {
       showView('guessing');
-      const myTurn = s.activeGuesserId === me;
-      document.getElementById('guessTitle').textContent = myTurn ? 'Your Turn to Guess!' : `Waiting for ${escapeHtml(s.activeGuesserName)}`;
-      document.getElementById('guessMsg').textContent = myTurn ? 'Tap a letter below:' : `Waiting for ${escapeHtml(s.activeGuesserName)} to take their turn...`;
-      renderKeyboard(s.guessedLetters || [], myTurn);
+      document.getElementById('guessTitle').textContent = 'Your Turn to Guess!';
+      document.getElementById('guessMsg').textContent = 'Tap a letter below:';
+      renderKeyboard(s.guessedLetters || [], true);
       const wordEl = document.getElementById('guessWord');
       wordEl.innerHTML = (s.masked || []).map(ch => `<span class="letter${ch === ' ' ? ' blank' : ''}">${ch === ' ' ? ' ' : escapeHtml(ch)}</span>`).join('');
     } else {
@@ -196,7 +197,7 @@ function applyState(s) {
   }
 
   if (s.status === 'choosing') {
-    if (s.isChooser) {
+    if (isChooser) {
       showView('chooser');
     } else {
       showView('waiting');

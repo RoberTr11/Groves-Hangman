@@ -201,16 +201,18 @@ function advanceGuesser() {
 
 function sendTurnState() {
   const guesser = currentGuesser();
+  const c = chooserPlayer();
   const payload = {
     status: game.status,
     activeGuesserId: guesser ? guesser.id : null,
     activeGuesserName: guesser ? guesser.name : null,
+    chooserId: c ? c.id : null,
+    chooserName: c ? c.name : null,
     guessedLetters: Array.from(game.guessedLetters),
     wrongGuesses: game.wrongGuesses,
     maxWrong: MAX_WRONG,
     masked: maskedWord(),
-    category: game.category,
-    chooserName: chooserPlayer() ? chooserPlayer().name : null
+    category: game.category
   };
   io.emit('turnState', payload);
   if (hostSocketId) io.to(hostSocketId).emit('syncState', hostState());
@@ -460,7 +462,6 @@ io.on('connection', (socket) => {
     console.log('Client disconnected:', socket.id);
     if (socket.id === hostSocketId) {
       hostSocketId = null;
-      io.emit('hostDisconnected');
       return;
     }
     const idx = players.findIndex(p => p.socketId === socket.id);
