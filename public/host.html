@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Groves Hangman — Host Display</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="page-host">
+<div class="host-wrap">
+  <header class="header">
+    <h1>Groves Hangman</h1>
+    <div class="room-code" id="roomCode">----</div>
+    <div class="room-label">Room Code</div>
+  </header>
+
+  <div class="panel players-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h2 style="font-size:.9rem;text-transform:uppercase;letter-spacing:2px;color:#888">Players (Up to 10)</h2>
+      <span id="hostIndicator" style="font-size:.75rem;color:#00ff88">● Connected</span>
+    </div>
+    <div id="playerList"></div>
+  </div>
+
+  <div class="panel status-panel">
+    <div class="status-text" id="statusText">Waiting for players...</div>
+    <div class="category-box hidden" id="categoryBox">
+      <div class="cat-label">Category / Hint</div>
+      <div id="categoryText"></div>
+    </div>
+    <div class="word" id="wordDisplay"></div>
+  </div>
+
+  <div class="panel gallows-panel">
+    <svg id="gallows" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Hangman gallows">
+      <line x1="55" y1="35" x2="55" y2="185" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+      <line x1="55" y1="35" x2="185" y2="35" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+      <line x1="185" y1="35" x2="185" y2="72" stroke="#fff" stroke-width="3" stroke-dasharray="5,5" stroke-linecap="round"/>
+      <circle id="p1" cx="185" cy="89" r="17" class="part part-1"/>
+      <line id="p2" x1="185" y1="106" x2="185" y2="146" class="part part-2"/>
+      <line id="p3" x1="185" y1="116" x2="157" y2="136" class="part part-3"/>
+      <line id="p4" x1="185" y1="116" x2="213" y2="136" class="part part-4"/>
+      <line id="p5" x1="185" y1="146" x2="157" y2="171" class="part part-5"/>
+      <line id="p6" x1="185" y1="146" x2="213" y2="171" class="part part-6"/>
+    </svg>
+    <div class="wrong" id="wrongDisplay">Wrong Guesses: 0/6</div>
+  </div>
+
+  <div id="roundOver" class="round-over hidden">
+    <div class="word-reveal" id="roWord"></div>
+    <div class="log" id="roLog"></div>
+  </div>
+
+  <div class="controls">
+    <button id="skipBtn" class="btn">Skip Turn / Skip Chooser</button>
+    <button id="nextBtn" class="btn primary hidden">Next Round</button>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"><span id="toastMsg"></span></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/host.js"></script>
+</body>
+</html>

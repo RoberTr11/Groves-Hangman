@@ -1,0 +1,20 @@
+{
+  "name": "groves-hangman",
+  "version": "1.0.0",
+  "description": "Jackbox-style multiplayer Hangman web application",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  },
+  "keywords": ["hangman", "jackbox", "socket.io", "express", "multiplayer"],
+  "author": "",
+  "license": "MIT"
+}

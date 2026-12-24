@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Groves Hangman</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body class="page-client">
+<div class="client-wrap">
+  <h1>Groves Hangman</h1>
+
+  <div id="joinView" class="view">
+    <h2>Join Game</h2>
+    <input id="roomInput" maxlength="4" placeholder="ROOM CODE" autocapitalize="characters" autocomplete="off">
+    <input id="nickInput" maxlength="20" placeholder="NICKNAME" autocapitalize="words" autocomplete="off">
+    <button id="joinBtn" disabled>Join Game</button>
+    <p class="hint">Enter the 4-letter room code from the host TV screen.</p>
+  </div>
+
+  <div id="waitingView" class="view hidden">
+    <h2 id="waitingTitle">Waiting...</h2>
+    <div id="waitingMsg" class="msg">Connecting to room...</div>
+  </div>
+
+  <div id="chooserView" class="view hidden">
+    <h2>Secret Word</h2>
+    <p class="msg">You are the Word Chooser!</p>
+    <input id="wordInput" maxlength="25" placeholder="SECRET WORD (A-Z, spaces)" autocapitalize="characters" autocomplete="off">
+    <div id="wordError" class="msg wrong" style="display:none"></div>
+    <input id="hintInput" maxlength="60" placeholder="Category or Hint (optional)" autocapitalize="sentences" autocomplete="off">
+    <button id="submitWordBtn" disabled>Submit Secret Word</button>
+    <p class="hint">Keep it secret! The server hides the word from everyone else.</p>
+  </div>
+
+  <div id="guessingView" class="view hidden">
+    <h2 id="guessTitle">Your Turn</h2>
+    <div id="guessMsg" class="msg">Waiting for your turn...</div>
+    <div class="word" id="guessWord"></div>
+    <div class="keyboard" id="keyboard"></div>
+  </div>
+
+  <div id="submittedView" class="view hidden">
+    <h2>Word Submitted</h2>
+    <div class="msg">Your secret word is locked in. Watch the big screen!</div>
+  </div>
+
+  <div id="roundOverView" class="view hidden">
+    <h2>Round Over</h2>
+    <div class="word-reveal" id="roWord"></div>
+    <div id="roMsg" class="msg"></div>
+    <p class="hint">Waiting for the host to start the next round...</p>
+  </div>
+
+  <div id="kickedView" class="view hidden">
+    <h2 style="color:#ff4d4d">You Were Kicked</h2>
+    <div class="msg">The host removed you from the room.</div>
+    <button id="rejoinBtn" class="secondary">Return to Lobby</button>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"><span id="toastMsg"></span></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/client.js"></script>
+</body>
+</html>
