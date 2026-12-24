@@ -160,10 +160,12 @@ function hostState() {
 
 function playerState(playerId) {
   const player = getPlayerById(playerId);
-  const isChooser = Boolean(chooserPlayer() && chooserPlayer().id === playerId);
+  const c = chooserPlayer();
+  const isChooser = Boolean(c && c.id === playerId);
   const guesser = currentGuesser();
   return {
     status: game.status,
+    chooserId: c ? c.id : null,
     isChooser,
     isGuesser: Boolean(guesser && guesser.id === playerId),
     masked: maskedWord(),
