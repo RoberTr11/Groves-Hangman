@@ -8,7 +8,9 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server, {
   cors: { origin: '*' },
-  transports: ['websocket', 'polling']
+  transports: ['websocket', 'polling'],
+  pingTimeout: 60000,
+  pingInterval: 25000
 });
 
 const PORT = process.env.PORT || 3000;
@@ -134,7 +136,7 @@ function startNextRound() {
 function broadcastLobby() {
   io.emit('lobbyState', {
     roomCode,
-    players: players.map(p => ({ id: p.id, name: p.name, score: p.score })),
+    players: players.map(p => ({ id: p.id, name: p.name, score: p.score, connected: !!p.connected })),
     status: game.status,
     chooser: chooserPlayer() ? { id: chooserPlayer().id, name: chooserPlayer().name } : null,
     hostConnected: !!hostSocketId
@@ -153,7 +155,7 @@ function hostState() {
     activeGuesserId: guesser ? guesser.id : null,
     activeGuesserName: guesser ? guesser.name : null,
     chooserName: chooserPlayer() ? chooserPlayer().name : null,
-    players: players.map(p => ({ id: p.id, name: p.name, score: p.score })),
+    players: players.map(p => ({ id: p.id, name: p.name, score: p.score, connected: !!p.connected })),
     roundOver: game.status === 'roundover' ? buildRoundOver() : null
   };
 }
@@ -176,7 +178,7 @@ function playerState(playerId) {
     activeGuesserId: guesser ? guesser.id : null,
     activeGuesserName: guesser ? guesser.name : null,
     chooserName: chooserPlayer() ? chooserPlayer().name : null,
-    players: players.map(p => ({ id: p.id, name: p.name, score: p.score })),
+    players: players.map(p => ({ id: p.id, name: p.name, score: p.score, connected: !!p.connected })),
     roundOver: game.status === 'roundover' ? buildRoundOver() : null
   };
 }
@@ -250,6 +252,7 @@ io.on('connection', (socket) => {
     const existing = playerId ? getPlayerById(playerId) : null;
     if (existing) {
       existing.socketId = socket.id;
+      existing.connected = true;
       socket.emit('reconnected', { ...playerState(existing.id), name: existing.name, score: existing.score, playerId: existing.id });
       broadcastLobby();
       if (hostSocketId) io.to(hostSocketId).emit('syncState', hostState());
@@ -265,7 +268,8 @@ io.on('connection', (socket) => {
       id: crypto.randomUUID(),
       socketId: socket.id,
       name: sanitizeName(name) || 'Player',
-      score: 0
+      score: 0,
+      connected: true
     };
     players.push(player);
 
@@ -297,6 +301,7 @@ io.on('connection', (socket) => {
       return;
     }
     player.socketId = socket.id;
+    player.connected = true;
     socket.emit('reconnected', { playerId: player.id, name: player.name, score: player.score, ...playerState(player.id) });
     broadcastLobby();
     if (hostSocketId) io.to(hostSocketId).emit('syncState', hostState());
@@ -464,40 +469,14 @@ io.on('connection', (socket) => {
     console.log('Client disconnected:', socket.id);
     if (socket.id === hostSocketId) {
       hostSocketId = null;
+      broadcastLobby();
       return;
     }
-    const idx = players.findIndex(p => p.socketId === socket.id);
-    if (idx === -1) return;
-    const wasChooser = game.chooserIndex !== null && idx === game.chooserIndex;
-    players.splice(idx, 1);
-
-    if (players.length === 0) {
-      game.status = 'lobby';
-      game.chooserIndex = null;
-      clearRound();
-    } else {
-      if (game.chooserIndex !== null) {
-        if (idx < game.chooserIndex) game.chooserIndex -= 1;
-        if (wasChooser) {
-          game.chooserIndex = game.chooserIndex >= players.length ? 0 : game.chooserIndex;
-        }
-      }
-      if (game.status === 'playing') {
-        const order = guessOrderIndexes();
-        if (order.length === 0) {
-          game.status = 'roundover';
-          io.emit('roundOver', buildRoundOver());
-        } else if (game.guesserIndex === null || game.guesserIndex >= order.length) {
-          game.guesserIndex = 0;
-          sendTurnState();
-        }
-      }
-      if (wasChooser && (game.status === 'choosing' || game.status === 'playing')) {
-        clearRound();
-        game.status = 'choosing';
-      }
+    const player = getPlayerBySocketId(socket.id);
+    if (player) {
+      player.socketId = null;
+      player.connected = false;
     }
-
     broadcastLobby();
     if (hostSocketId) io.to(hostSocketId).emit('syncState', hostState());
   });

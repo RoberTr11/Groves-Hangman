@@ -164,6 +164,15 @@ socket.on('reconnect', () => {
   }
 });
 
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    if (socket.disconnected && session.playerId && session.roomCode) {
+      socket.connect();
+      socket.emit('reconnectGame', { roomCode: session.roomCode, playerId: session.playerId });
+    }
+  }
+});
+
 function applyState(s) {
   currentState = s;
   const me = session.playerId;
